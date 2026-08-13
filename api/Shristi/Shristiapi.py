@@ -2,11 +2,11 @@ import requests
 
 url = "https://wttr.in/Dehradun?format=j1"
 
-response = requests.get(url)
+try:
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
 
-if response.status_code == 200:
     data = response.json()
-
     current = data["current_condition"][0]
 
     temperature = current["temp_C"]
@@ -19,5 +19,8 @@ if response.status_code == 200:
     print("Feels Like  :", feels_like, "°C")
     print("Humidity    :", humidity, "%")
     print("Condition   :", condition)
-else:
-    print("API request failed:", response.status_code)
+
+except requests.exceptions.RequestException as error:
+    print("Unable to fetch weather data:", error)
+except (KeyError, IndexError, ValueError):
+    print("Unable to process the weather data.")
